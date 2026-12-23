@@ -14,8 +14,8 @@ I am using the course as a learning reference, but the code and progress in this
 
 ## What This Repository Contains
 
-- **Jupyter notebooks** for concept-by-concept learning (LangChain basics, prompts/chains, memory, structured output, Ollama, Groq, streaming, agents, Google search agent).
-- **Small Python apps** for hands-on practice (Streamlit Q&A bot and a CLI Google search agent).
+- **Jupyter notebooks** for concept-by-concept learning (LangChain basics, prompts/chains, memory, structured output, Ollama, Groq, streaming, agents, Google search agent, and RAG document loading/splitting/embeddings).
+- **Small Python apps** for hands-on practice (Gemini Q&A bot, CLI Google search agent, Groq Q&A web app, and SQL task agent).
 - **Environment templates** (`.env.example`) and dependency pins (`requirements.txt`) for reproducible local setup.
 
 ## Tech Stack
@@ -25,8 +25,9 @@ I am using the course as a learning reference, but the code and progress in this
 - Google Gemini via `langchain-google-genai` / `google-genai`
 - Groq via `langchain-groq` (for Groq-based examples)
 - Ollama via `langchain-ollama` (for local-model examples)
-- Streamlit (for the Q&A app UI)
+- Streamlit (for the web app UIs)
 - Jupyter Notebook / IPykernel
+- RAG/document helpers: `pypdf`, `beautifulsoup4`, `wikipedia`, `chardet`, `langchain-text-splitters`, `langchain-chroma`
 
 ## Repository Structure
 
@@ -40,12 +41,16 @@ gen_ai/
 └── README.md
 ```
 
+The following are kept local and excluded from public publishing via `.gitignore`: `.env`, `venv/`, generated SQLite databases (`my_tasks.db`, `apps/my_tasks.db`, `notebooks/tasks.db`), the generated Chroma index (`notebooks/vector_db/`), the empty placeholder `notebooks/13_rag_based_pdf_qna_bot.ipynb`, and the external `data/` assets described below.
+
 ## Existing Applications
 
 | App | Status | Description | Notes |
 |---|---|---|---|
 | `apps/1_qna_chat_bot.py` | Implemented | Streamlit Q&A chatbot using Google Gemini + LangChain | Requires `GOOGLE_API_KEY` (and optional `GEMINI_MODEL`). Live Gemini response depends on your API/network availability. |
 | `apps/2_google_agent.py` | Implemented | CLI agent that uses Groq + Serper Google search tool | Requires `GROQ_API_KEY` and `SERPER_API_KEY`. Live Groq/Serper responses depend on your keys/network/service availability. |
+| `apps/3_qna_bot_with_groq.py` | Implemented | Streamlit Q&A agent with Groq + Serper Google search and streaming replies | Requires `GROQ_API_KEY` and `SERPER_API_KEY`; optional `GROQ_MODEL` (default `openai/gpt-oss-20b`). Streams text chunks and keeps chat history in session state. |
+| `apps/4_sql_agent.py` | Implemented | Streamlit SQL task-management agent over a local SQLite `tasks` table | Requires `GROQ_API_KEY`; optional `GROQ_MODEL`. Creates/uses `my_tasks.db` in the project root when the app starts. |
 
 ## Existing Notebooks (Chronological)
 
@@ -60,6 +65,11 @@ gen_ai/
 | 7 | `notebooks/7_streaming_response.ipynb` | Streaming responses |
 | 8 | `notebooks/8_basic_agents.ipynb` | Basic agent/tool calling |
 | 9 | `notebooks/9_google_search_agent.ipynb` | Google search agent (Serper) |
+| 10 | `notebooks/10_rag_load_document.ipynb` | RAG document loading (text, PDF, web, Wikipedia) |
+| 11 | `notebooks/11_rag_spliter.ipynb` | Text splitting for RAG |
+| 12 | `notebooks/12_vector_embeddings.ipynb` | Embeddings and Chroma vector store |
+
+`notebooks/13_rag_based_pdf_qna_bot.ipynb` is an empty local placeholder and is excluded from the public repository until it contains real learning content.
 
 ## Setup (Local)
 
@@ -98,6 +108,7 @@ Example keys used in this project:
 - `GROQ_MODEL` (optional)
 - `SERPER_API_KEY` (Google search agent examples)
 - `OLLAMA_MODEL` (optional, local Ollama notebook)
+- `HUGGINGFACEHUB_API_TOKEN` (optional, listed in `.env.example` for token-based examples)
 
 ## Running the Apps
 
@@ -119,6 +130,20 @@ From the project root:
 
 Type `quit` or `exit` to stop the CLI agent.
 
+### QuickAnswer Groq Q&A Agent (Streamlit, Groq + Serper)
+
+```powershell
+.\venv\Scripts\python.exe -m streamlit run .\apps\3_qna_bot_with_groq.py
+```
+
+### TaskBot SQL Agent (Streamlit, Groq + SQLite)
+
+```powershell
+.\venv\Scripts\python.exe -m streamlit run .\apps\4_sql_agent.py
+```
+
+On first start, `apps/4_sql_agent.py` creates a local `my_tasks.db` (with a `tasks` table) in the project root. That database is ignored by Git and stays local.
+
 ## Running Notebooks
 
 Open the notebooks in VS Code or Jupyter and run cells in order (top to bottom). Some notebooks require:
@@ -126,6 +151,11 @@ Open the notebooks in VS Code or Jupyter and run cells in order (top to bottom).
 - A valid API key in `.env` (Gemini/Groq/Serper examples)
 - Network access
 - A local Ollama installation and a pulled model for `notebooks/5_ollama_app.ipynb`
+- Local sample files under `data/` for `notebooks/10_rag_load_document.ipynb` and `notebooks/11_rag_spliter.ipynb` (`../data/speech.txt` and `../data/medical_report.pdf` relative to `notebooks/`)
+
+### External Data Assets (Not Included in the Public Repository)
+
+The `data/` folder contains course/external learning assets used by notebooks 10–11 and the SQL examples (`data_science_syllabus.pdf`, `employee_records.csv`, `medical_report.pdf`, `speech.txt`, `sql_prompt.txt`). These files are **not included** in the public repository and are ignored by `.gitignore` — in particular, `medical_report.pdf` contains sample personal/medical information that should not be republished. To run the file-loading cells of notebooks 10–11 locally, place your own equivalent `speech.txt` and `medical_report.pdf` files in a local `data/` directory before running those cells. `notebooks/12_vector_embeddings.ipynb` writes its Chroma index into the ignored `notebooks/vector_db/` folder.
 
 Example Ollama setup for the default notebook model:
 
@@ -146,7 +176,10 @@ If you use a different local Ollama model, set `OLLAMA_MODEL` in `.env`.
 - [x] Streaming responses
 - [x] Basic agents / tools
 - [x] Google search agent (Serper)
-- [ ] More apps and advanced lessons (to be added as I learn)
+- [x] RAG document loading and text splitting
+- [x] Vector embeddings and Chroma vector store
+- [x] Streamlit Groq Q&A agent app
+- [x] Streamlit SQL task agent app
 
 ## Notes / Limitations
 
@@ -154,6 +187,7 @@ If you use a different local Ollama model, set `OLLAMA_MODEL` in `.env`.
 - Live LLM/API integrations (Gemini, Groq, Serper) require valid credentials and network access.
 - API availability/rate limits can cause temporary failures (for example model overload/503 responses).
 - I do not claim every external integration is verified in every environment; run the setup steps and test with your own credentials.
+- Generated local artifacts and external `data/` assets are excluded from the repository; see the sections above before running the RAG and SQL examples.
 
 ## Security
 

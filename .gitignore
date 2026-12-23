@@ -14,8 +14,17 @@ venv/
 # Jupyter
 .ipynb_checkpoints/
 
-# Local app drafts (not ready for public repo)
-apps/3_qna_bot_with_groq.py
+# Local generated databases, vector indexes and external data assets
+my_tasks.db
+apps/my_tasks.db
+notebooks/tasks.db
+*.db
+*.sqlite3
+notebooks/vector_db/
+data/
+
+# Unfinished notebook placeholder (local only until real content is added)
+notebooks/13_rag_based_pdf_qna_bot.ipynb
 
 # OS / editor
 .DS_Store
