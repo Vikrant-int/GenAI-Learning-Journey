@@ -14,7 +14,7 @@ I am using the course as a learning reference, but the code and progress in this
 
 ## What This Repository Contains
 
-- **Jupyter notebooks** for concept-by-concept learning (LangChain basics, prompts/chains, memory, structured output, Ollama, Groq, streaming, agents, Google search agent, and RAG document loading/splitting/embeddings).
+- **Jupyter notebooks** for concept-by-concept learning (LangChain basics, prompts/chains, memory, structured output, Ollama, Groq, streaming, agents, Google search agent, RAG document loading/splitting/embeddings, and a RAG AI agent over a local PDF).
 - **Small Python apps** for hands-on practice (Gemini Q&A bot, CLI Google search agent, Groq Q&A web app, and SQL task agent).
 - **Environment templates** (`.env.example`) and dependency pins (`requirements.txt`) for reproducible local setup.
 
@@ -41,7 +41,7 @@ gen_ai/
 └── README.md
 ```
 
-The following are kept local and excluded from public publishing via `.gitignore`: `.env`, `venv/`, generated SQLite databases (`my_tasks.db`, `apps/my_tasks.db`, `notebooks/tasks.db`), the generated Chroma index (`notebooks/vector_db/`), the empty placeholder `notebooks/13_rag_based_pdf_qna_bot.ipynb`, and the external `data/` assets described below.
+The following are kept local and excluded from public publishing via `.gitignore`: `.env`, `venv/`, generated SQLite databases (`my_tasks.db`, `apps/my_tasks.db`, `notebooks/tasks.db`), the generated Chroma index (`notebooks/vector_db/`), the local placeholder notebooks/13_rag_based_pdf_qna_bot.ipynb and the incomplete `apps/5_rag_agent.py`, and the external `data/` assets described below.
 
 ## Existing Applications
 
@@ -68,8 +68,21 @@ The following are kept local and excluded from public publishing via `.gitignore
 | 10 | `notebooks/10_rag_load_document.ipynb` | RAG document loading (text, PDF, web, Wikipedia) |
 | 11 | `notebooks/11_rag_spliter.ipynb` | Text splitting for RAG |
 | 12 | `notebooks/12_vector_embeddings.ipynb` | Embeddings and Chroma vector store |
+| 14 | `notebooks/14_rag_ai_agent.ipynb` | RAG AI agent: Gemini embeddings + in-memory vector store + Groq tool-calling agent |
 
-`notebooks/13_rag_based_pdf_qna_bot.ipynb` is an empty local placeholder and is excluded from the public repository until it contains real learning content.
+`notebooks/13_rag_based_pdf_qna_bot.ipynb` is an empty local placeholder, and `apps/5_rag_agent.py` is an incomplete work-in-progress (imports only); both are excluded from the public repository until they contain real, tested content.
+
+### RAG AI Agent Notebook (`notebooks/14_rag_ai_agent.ipynb`)
+
+This notebook answers questions about a local PDF by loading its pages, splitting them into overlapping chunks, embedding them with Gemini (`gemini-embedding-2`), storing them in an in-memory vector store, and exposing a `retriever_tool` to a Groq tool-calling agent.
+
+Prerequisites and limitations:
+
+- Keys in `.env`: `GOOGLE_API_KEY` (Gemini embeddings) and `GROQ_API_KEY` (Groq chat model). The setup cell checks for both without printing them.
+- Dependencies from `requirements.txt`: `python-dotenv`, `langchain`, `langchain-community`, `langchain-text-splitters`, `langchain-google-genai`, `langchain-groq`, `pypdf`.
+- Run from `notebooks/` and supply your own **synthetic or non-sensitive sample PDF** at `../data/medical_report.pdf`. The `data/` folder is local-only and must not be uploaded; clear notebook outputs before sharing so no document contents are published.
+- `InMemoryVectorStore` does not persist across kernel restarts: re-run the loading, splitting, and embedding cells to rebuild it (which regenerates embeddings and uses API credits).
+- `apps/5_rag_agent.py` is not a working application yet; it is excluded via `.gitignore`.
 
 ## Setup (Local)
 
@@ -151,11 +164,11 @@ Open the notebooks in VS Code or Jupyter and run cells in order (top to bottom).
 - A valid API key in `.env` (Gemini/Groq/Serper examples)
 - Network access
 - A local Ollama installation and a pulled model for `notebooks/5_ollama_app.ipynb`
-- Local sample files under `data/` for `notebooks/10_rag_load_document.ipynb` and `notebooks/11_rag_spliter.ipynb` (`../data/speech.txt` and `../data/medical_report.pdf` relative to `notebooks/`)
+- Local sample files under `data/` for `notebooks/10_rag_load_document.ipynb`, `notebooks/11_rag_spliter.ipynb`, and `notebooks/14_rag_ai_agent.ipynb` (`../data/speech.txt` and `../data/medical_report.pdf` relative to `notebooks/`)
 
 ### External Data Assets (Not Included in the Public Repository)
 
-The `data/` folder contains course/external learning assets used by notebooks 10–11 and the SQL examples (`data_science_syllabus.pdf`, `employee_records.csv`, `medical_report.pdf`, `speech.txt`, `sql_prompt.txt`). These files are **not included** in the public repository and are ignored by `.gitignore` — in particular, `medical_report.pdf` contains sample personal/medical information that should not be republished. To run the file-loading cells of notebooks 10–11 locally, place your own equivalent `speech.txt` and `medical_report.pdf` files in a local `data/` directory before running those cells. `notebooks/12_vector_embeddings.ipynb` writes its Chroma index into the ignored `notebooks/vector_db/` folder.
+The `data/` folder contains course/external learning assets used by notebooks 10–11, notebook 14, and the SQL examples (`data_science_syllabus.pdf`, `employee_records.csv`, `medical_report.pdf`, `speech.txt`, `sql_prompt.txt`). These files are **not included** in the public repository and are ignored by `.gitignore` — in particular, `medical_report.pdf` contains sample personal/medical information that should not be republished. To run the file-loading cells locally, place your own **synthetic or non-sensitive** `speech.txt` and `medical_report.pdf` files in a local `data/` directory before running those cells, and clear notebook outputs before sharing. `notebooks/12_vector_embeddings.ipynb` writes its Chroma index into the ignored `notebooks/vector_db/` folder.
 
 Example Ollama setup for the default notebook model:
 
@@ -180,6 +193,7 @@ If you use a different local Ollama model, set `OLLAMA_MODEL` in `.env`.
 - [x] Vector embeddings and Chroma vector store
 - [x] Streamlit Groq Q&A agent app
 - [x] Streamlit SQL task agent app
+- [x] RAG AI agent notebook (Groq + Gemini embeddings; code and setup validated offline, live run requires your own keys and PDF)
 
 ## Notes / Limitations
 

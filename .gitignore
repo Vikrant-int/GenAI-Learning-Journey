@@ -26,6 +26,9 @@ data/
 # Unfinished notebook placeholder (local only until real content is added)
 notebooks/13_rag_based_pdf_qna_bot.ipynb
 
+# Incomplete RAG app work-in-progress (excluded until implemented and tested)
+apps/5_rag_agent.py
+
 # OS / editor
 .DS_Store
 Thumbs.db
